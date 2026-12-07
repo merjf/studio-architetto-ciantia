@@ -10,15 +10,9 @@ import { Check as CheckIcon } from '@mui/icons-material';
 import { Close as CloseIcon } from '@mui/icons-material';
 import { CleaningServices as CleaningServicesIcon } from '@mui/icons-material';
 import { LoadingButton } from '@mui/lab';
-import emailjs from '@emailjs/browser';
 
-// EmailJS identifiers are public by design (they ship to the browser).
-// Abuse protection must be configured in the EmailJS dashboard:
-// allowed origins, reCAPTCHA and rate limits.
-const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-
+// Messages are sent through the /api/contact Cloud Function, which holds
+// the EmailJS credentials as Firebase secrets and re-validates the input.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_NAME = 100;
 const MAX_EMAIL = 254;
@@ -216,12 +210,17 @@ const Contact = () => {
         }
         lastSubmit.current = now;
         setFormStatus('submitting');
-        emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-                user_name: userName.trim().slice(0, MAX_NAME),
-                user_email: userEmail.trim().slice(0, MAX_EMAIL),
+        fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                name: userName.trim().slice(0, MAX_NAME),
+                email: userEmail.trim().slice(0, MAX_EMAIL),
                 message: userMessage.trim().slice(0, MAX_MESSAGE),
-            }, { publicKey: EMAILJS_PUBLIC_KEY })
-            .then(() => setFormStatus('sent'), () => setFormStatus('error'));
+            }),
+        })
+            .then(response => setFormStatus(response.ok ? 'sent' : 'error'))
+            .catch(() => setFormStatus('error'));
     }
 
     const getStatus = () => {

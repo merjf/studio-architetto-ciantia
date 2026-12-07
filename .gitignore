@@ -26,3 +26,9 @@ pnpm-debug.log*
 /build
 .firebase/
 .env
+
+# Firebase functions local secrets / deps
+functions/node_modules
+functions/.secret.local
+functions/.env*
+*.log
