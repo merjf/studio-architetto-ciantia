@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import emailjs from '@emailjs/browser';
 import contactBackground from '../assets/images/contatti.webp';
 import { Container, Box, Divider, Card, CardContent, CardActions, TextField, IconButton, Button } from "@mui/material";
 import { makeStyles } from "@mui/styles";
@@ -11,8 +12,12 @@ import { Close as CloseIcon } from '@mui/icons-material';
 import { CleaningServices as CleaningServicesIcon } from '@mui/icons-material';
 import { LoadingButton } from '@mui/lab';
 
-// Messages are sent through the /api/contact Cloud Function, which holds
-// the EmailJS credentials as Firebase secrets and re-validates the input.
+// TEMPORARY: messages are sent from the browser via EmailJS until the
+// /api/contact Cloud Function (functions/index.js) is deployed. These IDs are
+// public by design; abuse protection lives in the EmailJS dashboard.
+const EMAILJS_SERVICE_ID = 'service_idh34re';
+const EMAILJS_TEMPLATE_ID = 'template_wxrbhvf';
+const EMAILJS_PUBLIC_KEY = 'k3SM_BpaU2V2jILdD';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_NAME = 100;
 const MAX_EMAIL = 254;
@@ -210,17 +215,12 @@ const Contact = () => {
         }
         lastSubmit.current = now;
         setFormStatus('submitting');
-        fetch('/api/contact', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                name: userName.trim().slice(0, MAX_NAME),
-                email: userEmail.trim().slice(0, MAX_EMAIL),
+        emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                user_name: userName.trim().slice(0, MAX_NAME),
+                user_email: userEmail.trim().slice(0, MAX_EMAIL),
                 message: userMessage.trim().slice(0, MAX_MESSAGE),
-            }),
-        })
-            .then(response => setFormStatus(response.ok ? 'sent' : 'error'))
-            .catch(() => setFormStatus('error'));
+            }, { publicKey: EMAILJS_PUBLIC_KEY })
+            .then(() => setFormStatus('sent'), () => setFormStatus('error'));
     }
 
     const getStatus = () => {
