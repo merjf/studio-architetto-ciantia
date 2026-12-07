@@ -11,12 +11,5 @@ export default defineConfig({
   },
   server: {
     port: 3000,
-    // `firebase emulators:start --only functions` serves the contact API locally.
-    proxy: {
-      '/api/contact': {
-        target: 'http://127.0.0.1:5001',
-        rewrite: () => '/studioarchitettociantia-e6b83/europe-west1/contact',
-      },
-    },
   },
 });

@@ -1,5 +1,4 @@
 import React, { useRef } from 'react';
-import emailjs from '@emailjs/browser';
 import contactBackground from '../assets/images/contatti.webp';
 import { Container, Box, Divider, Card, CardContent, CardActions, TextField, IconButton, Button } from "@mui/material";
 import { makeStyles } from "@mui/styles";
@@ -12,12 +11,12 @@ import { Close as CloseIcon } from '@mui/icons-material';
 import { CleaningServices as CleaningServicesIcon } from '@mui/icons-material';
 import { LoadingButton } from '@mui/lab';
 
-// TEMPORARY: messages are sent from the browser via EmailJS until the
-// /api/contact Cloud Function (functions/index.js) is deployed. These IDs are
-// public by design; abuse protection lives in the EmailJS dashboard.
-const EMAILJS_SERVICE_ID = 'service_idh34re';
-const EMAILJS_TEMPLATE_ID = 'template_wxrbhvf';
-const EMAILJS_PUBLIC_KEY = 'k3SM_BpaU2V2jILdD';
+// Messages are delivered by Web3Forms (https://web3forms.com, free plan).
+// The access key is public by design: it can only send to the inbox it was
+// registered with. Get it at web3forms.com and paste it here.
+const WEB3FORMS_ACCESS_KEY = 'PASTE_WEB3FORMS_ACCESS_KEY_HERE';
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_NAME = 100;
 const MAX_EMAIL = 254;
@@ -202,8 +201,8 @@ const Contact = () => {
         e.preventDefault();
         if (formStatus === 'submitting' || isSendButtonDisabled()) return;
         // Honeypot: real users never see or fill this field.
-        const honeypot = form.current?.elements.namedItem('website') as HTMLInputElement | null;
-        if (honeypot?.value) {
+        const honeypot = form.current?.elements.namedItem('botcheck') as HTMLInputElement | null;
+        if (honeypot?.checked) {
             setFormStatus('sent');
             return;
         }
@@ -215,12 +214,26 @@ const Contact = () => {
         }
         lastSubmit.current = now;
         setFormStatus('submitting');
-        emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-                user_name: userName.trim().slice(0, MAX_NAME),
-                user_email: userEmail.trim().slice(0, MAX_EMAIL),
-                message: userMessage.trim().slice(0, MAX_MESSAGE),
-            }, { publicKey: EMAILJS_PUBLIC_KEY })
-            .then(() => setFormStatus('sent'), () => setFormStatus('error'));
+        const name = userName.trim().slice(0, MAX_NAME);
+        const email = userEmail.trim().slice(0, MAX_EMAIL);
+        const message = userMessage.trim().slice(0, MAX_MESSAGE);
+        // The email Web3Forms sends lists these fields in order, using the keys as labels.
+        fetch(WEB3FORMS_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+                access_key: WEB3FORMS_ACCESS_KEY,
+                subject: `Nuova richiesta dal sito da ${name}`,
+                from_name: 'Sito Studio Architetto Ciantia',
+                replyto: email,
+                botcheck: false,
+                Nome: name,
+                'E-mail': email,
+                Messaggio: message,
+            }),
+        })
+            .then(response => response.json().then(result => setFormStatus(response.ok && result.success ? 'sent' : 'error')))
+            .catch(() => setFormStatus('error'));
     }
 
     const getStatus = () => {
@@ -288,7 +301,7 @@ const Contact = () => {
                 </Box>
             </Box>
             <form ref={form} onSubmit={onSubmit} noValidate>
-                <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"
+                <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true"
                     style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }} />
                 <Card sx={{ maxWidth: {xs: 370, sm: 500, md: 700} }} className={classes.contactCard}>
                     <h2>Richiesta Informazioni</h2>

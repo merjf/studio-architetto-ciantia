@@ -8,7 +8,6 @@ Requires Node 20.19+.
 
 ```bash
 npm install
-(cd functions && npm install)
 npm run dev            # http://localhost:3000
 ```
 
@@ -31,23 +30,11 @@ cwebp -q 80 -m 6 -metadata none -resize 2048 0 input.jpg -o 1.webp
 
 ## Contact form
 
-The form posts to `/api/contact`, a Cloud Function (`functions/index.js`, region europe-west1)
-that validates the input, rate-limits by IP and sends the message through the EmailJS REST API.
-The EmailJS credentials live in Firebase secrets (Secret Manager), never in the browser bundle.
-Requires the Blaze plan.
+The form posts directly to [Web3Forms](https://web3forms.com) (free plan, 250 messages/month),
+which emails each message to the studio inbox. No backend is needed.
 
-One-time setup:
-
-```bash
-firebase functions:secrets:set EMAILJS_SERVICE_ID
-firebase functions:secrets:set EMAILJS_TEMPLATE_ID
-firebase functions:secrets:set EMAILJS_PUBLIC_KEY
-firebase functions:secrets:set EMAILJS_PRIVATE_KEY
-```
-
-In the EmailJS dashboard (Account > Security): enable "Allow EmailJS API for non-browser
-applications" and "Use Private Key".
-
-Local testing: put dummy or real values in `functions/.secret.local` (git-ignored), run
-`firebase emulators:start --only functions` and `npm run dev`; Vite proxies `/api/contact`
-to the emulator.
+- The access key is set in `src/pages/Contact.tsx` (`WEB3FORMS_ACCESS_KEY`). It is public by
+  design: it can only deliver to the inbox it was created for.
+- Replying to the notification email answers the visitor directly (`replyto`).
+- Spam: the hidden `botcheck` field is rejected by Web3Forms; hCaptcha can be enabled later
+  from the Web3Forms dashboard if needed.
