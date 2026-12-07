@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React from "react";
 import { Box } from "@mui/material";
 import { makeStyles } from '@mui/styles';
 import variables from '../assets/style/variable.module.scss';
-import { Link, useNavigate } from "react-router-dom";
+import { useWindowSize } from "../utils/useWindowSize";
 import { theme } from "../utils/Utils";
 import classnames from "classnames";
 
@@ -115,31 +115,12 @@ const useStyles = makeStyles({
 });
 
 const Footer = () => {
-    const navigate = useNavigate();
     const classes = useStyles(theme);
 
-    const [screenOrientationLabel, setScreenOrientationLabel] = useState((window.matchMedia("(orientation: portrait)").matches) ? 'portrait' : 'landscape');
-    const [currentWidth, setCurrentWidth] = useState(window.innerWidth);
-
-    const changeLocation = (placeToGo) => {
-        navigate(placeToGo, { replace: true });
-        window.location.reload();
-    }
-
-    const setScreenOrientation = () => {
-        if (window.matchMedia("(orientation: portrait)").matches) {
-            setScreenOrientationLabel('portrait')
-        }
-        if (window.matchMedia("(orientation: landscape)").matches) {
-            setScreenOrientationLabel('landscape')
-        }
-    }
-    window.addEventListener("resize", setScreenOrientation);
-    const isMobile = () => {
-        return currentWidth <= theme.breakpoints.values.sm;
-    }
+    const { width, portrait } = useWindowSize();
+    const isMobile = () => width <= theme.breakpoints.values.sm;
     const isMobileLandscapeOrientation = () => {
-        return isMobile() && screenOrientationLabel === 'landscape';
+        return isMobile() && !portrait;
     };
 
     return (
@@ -296,16 +277,16 @@ const Footer = () => {
                     <a href="tel:+393701212833"><span>+39 370 1212833</span></a>
                 </Box>
                 <Box className={classnames(classes.block, isMobileLandscapeOrientation() ? classes.blockLandscape : "")}>
-                    <a target={"_blank"} href="https://goo.gl/maps/6k7efoD96G3d3uRJ6">
+                    <a target="_blank" rel="noopener noreferrer" href="https://goo.gl/maps/6k7efoD96G3d3uRJ6">
                         <p>Piazza Armerina<br/>
                             Via Mons. la Vaccara 24<br/>
                             94015 Enna, Italia</p>
                     </a>
                 </Box>
                 <Box className={classnames(classes.block, isMobileLandscapeOrientation() ? classes.blockLandscape : "")}>
-                    <a target={"_blank"} href="https://www.linkedin.com/in/salvatore-ciantia-6a904699/"><span>Linkedin</span></a>
-                    <a target={"_blank"} href="https://www.instagram.com/salvatore_ciantia_architetto/"><span>Instagram</span></a>
-                    <a target={"_blank"} href="https://www.facebook.com/salvatore.ciantia.3"><span>Facebook</span></a>
+                    <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/salvatore-ciantia-6a904699/"><span>Linkedin</span></a>
+                    <a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/salvatore_ciantia_architetto/"><span>Instagram</span></a>
+                    <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/salvatore.ciantia.3"><span>Facebook</span></a>
                 </Box>
             </Box>
             <Box className={classnames(classes.row, classes.rightsRow, isMobileLandscapeOrientation() ? classes.rightsRowLandscape : "")}>

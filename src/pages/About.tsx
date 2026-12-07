@@ -3,9 +3,12 @@ import { Box, Container, Divider, Grid } from "@mui/material";
 import { makeStyles } from "@mui/styles";
 import variables from '../assets/style/variable.module.scss';
 import { theme } from '../utils/Utils';
-import classNames from 'classnames';
+import imgMe from '../assets/images/me.webp';
+import imgMe2 from '../assets/images/me2.webp';
+import imgMe3 from '../assets/images/me3.webp';
+import imgMe4 from '../assets/images/me4.webp';
+import imgMe5 from '../assets/images/me5.webp';
 import classnames from 'classnames';
-import { Parallax } from 'react-scroll-parallax';
 
 const useStyles = makeStyles({
     container: {
@@ -181,7 +184,7 @@ const About = () => {
     const classes = useStyles(theme);
 
     return (
-        <Container className={classNames("container", classes.container)}>
+        <Container className={classnames("container", classes.container)}>
             <Box className={classes.titleBox}>
                 <Divider />
                 <h1>Profilo</h1>
@@ -189,12 +192,12 @@ const About = () => {
             <Container className={classes.aboutContainer}>
                 <Grid container className={classes.block} maxWidth={"lg"} justifyContent="center" alignItems="center" columnSpacing={{xs: 0, sm: 4}}>
                     <Grid item sm={4} md={4} lg={4} className={classnames(classes.image)}>
-                        <img src={require("../assets/images/me.jpg")} className={"darkborder"} loading="lazy"/>
+                        <img src={imgMe} alt="Arch. Salvatore Ciantia" decoding="async" className={"darkborder"} loading="lazy"/>
                     </Grid>
                     <Grid item sm={7} md={7} lg={7} className={classnames(classes.text, classes.textNextPic)}>
                         <p>
                             Il mio percorso formativo si orienta verso gli studi tecnici e si completa con il conseguimento della laurea in Architettura presso
-                            l’<a target="_blank" href="https://unikore.it/"><b>Università degli Studi di Enna “Kore”</b></a>, trattando in tesi di laurea il tema del recupero e restauro di un rudere dell’archeologia
+                            l’<a target="_blank" rel="noopener noreferrer" href="https://unikore.it/"><b>Università degli Studi di Enna “Kore”</b></a>, trattando in tesi di laurea il tema del recupero e restauro di un rudere dell’archeologia
                             industriale denominato “ex Istituto tecnico Industriale” nel Comune di Piazza Armerina e della valorizzazione delle tradizioni storiche,
                             folcloristiche e culinarie della città.
                         </p>
@@ -210,12 +213,12 @@ const About = () => {
                         </p>
                     </Grid>
                     <Grid item sm={4} md={4} lg={4} className={classnames(classes.image)}>
-                        <img src={require("../assets/images/me2.jpg")} className={"lightborder"} loading="lazy"/>
+                        <img src={imgMe2} alt="Arch. Salvatore Ciantia" decoding="async" className={"lightborder"} loading="lazy"/>
                     </Grid>
                 </Grid>
                 <Grid container className={classnames(classes.block, classes.blockImageOnly)} maxWidth={"lg"} justifyContent="center" alignItems="center" columnSpacing={{xs: 0, sm: 4}}>
                     <Grid item xs={12} sm={12} md={12} lg={12}>
-                        <Box sx={{backgroundImage: `url(${require("../assets/images/me3.jpg")})`}} className={classnames(classes.imageWide)}></Box>
+                        <Box sx={{backgroundImage: `url(${imgMe3})`}} className={classnames(classes.imageWide)}></Box>
                     </Grid>
                 </Grid>
                 <Grid container className={classes.block} maxWidth={"lg"} justifyContent="center">
@@ -230,7 +233,7 @@ const About = () => {
                 <Divider className={classnames(classes.divider)} flexItem sx={{display: {xs: "block", md: "none"} }}/>
                 <Grid container className={classes.block} maxWidth={"lg"} justifyContent="center" alignItems="center" columnSpacing={{xs: 0, sm: 4}}>
                     <Grid item sm={4} md={4} lg={4} className={classnames(classes.image)}>
-                        <img src={require("../assets/images/me4.jpg")} className={"lightborder"} loading="lazy"/>
+                        <img src={imgMe4} alt="Arch. Salvatore Ciantia" decoding="async" className={"lightborder"} loading="lazy"/>
                     </Grid>
                     <Grid item sm={6} md={6} lg={6} className={classnames(classes.text, classes.textNextPic)}>
                         <p>
@@ -242,18 +245,18 @@ const About = () => {
                 </Grid>
                 <Grid container className={classnames(classes.block, classes.blockImageOnly)} maxWidth={"lg"}>
                     <Grid item xs={12} sm={12} md={12} lg={12}>
-                        <Box sx={{backgroundImage: `url(${require("../assets/images/me5.jpg")})`}} className={classnames(classes.imageWide)}></Box>
+                        <Box sx={{backgroundImage: `url(${imgMe5})`}} className={classnames(classes.imageWide)}></Box>
                     </Grid>
                 </Grid>
                 <Grid container className={classes.block} maxWidth={"lg"} justifyContent="center">
                     <Grid item sm={12} md={12} lg={12} className={classnames(classes.text, classes.textOnly)}>
                         <Divider className={classnames(classes.dividerText)}/>
                         <p>
-                            Ho collaborato con lo studio di architettura <a target="_blank" href="https://kwg-architects.com/"><b>KWGroup</b></a> di Catania per la progettazione del
-                            nuovo <a target="_blank" href="https://www.hiltonhotels.it/"><b>Hilton Hotel</b></a> di Capomulini (riqualificando la struttura alberghiera dell’ex Perla Jonica), cooperando con professionisti che esercitano
+                            Ho collaborato con lo studio di architettura <a target="_blank" rel="noopener noreferrer" href="https://kwg-architects.com/"><b>KWGroup</b></a> di Catania per la progettazione del
+                            nuovo <a target="_blank" rel="noopener noreferrer" href="https://www.hiltonhotels.it/"><b>Hilton Hotel</b></a> di Capomulini (riqualificando la struttura alberghiera dell’ex Perla Jonica), cooperando con professionisti che esercitano
                             la loro professione nel settore del lusso come la stilista Marella Ferrera, l’architetto inglese Tom Russell e il landscape designer tedesco Knud Megerle.
                             Un rilevante progetto è quello per il palco all’interno del Teatro Antico Odeon di Catania, realizzato in occasione degli spettacoli dell’Amenanos Festival del 2019. Dal 2021 ho intrapreso
-                            un’importante collaborazione per i refitting dei punti vendita <a target="_blank" href="https://eu.frette.com/it_IT/homepage/"><b>FRETTE</b></a> in Italia.
+                            un’importante collaborazione per i refitting dei punti vendita <a target="_blank" rel="noopener noreferrer" href="https://eu.frette.com/it_IT/homepage/"><b>FRETTE</b></a> in Italia.
                         </p>
                     </Grid>
                 </Grid>

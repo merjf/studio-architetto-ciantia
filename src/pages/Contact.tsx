@@ -1,16 +1,28 @@
 import React, { useRef } from 'react';
+import contactBackground from '../assets/images/contatti.webp';
 import { Container, Box, Divider, Card, CardContent, CardActions, TextField, IconButton, Button } from "@mui/material";
 import { makeStyles } from "@mui/styles";
 import variables from '../assets/style/variable.module.scss';
 import { theme } from '../utils/Utils';
 import classNames from 'classnames';
-import SendIcon from '@mui/icons-material/Send';
-import CheckIcon from '@mui/icons-material/Check';
-import CloseIcon from '@mui/icons-material/Close';
-import CleaningServicesIcon from '@mui/icons-material/CleaningServices';
+import { Send as SendIcon } from '@mui/icons-material';
+import { Check as CheckIcon } from '@mui/icons-material';
+import { Close as CloseIcon } from '@mui/icons-material';
+import { CleaningServices as CleaningServicesIcon } from '@mui/icons-material';
 import { LoadingButton } from '@mui/lab';
 import emailjs from '@emailjs/browser';
-import { relative } from 'node:path/win32';
+
+// EmailJS identifiers are public by design (they ship to the browser).
+// Abuse protection must be configured in the EmailJS dashboard:
+// allowed origins, reCAPTCHA and rate limits.
+const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MAX_NAME = 100;
+const MAX_EMAIL = 254;
+const MAX_MESSAGE = 5000;
 
 const useStyles = makeStyles({
     container: {
@@ -178,24 +190,38 @@ const useStyles = makeStyles({
 
 const Contact = () => {
     const classes = useStyles(theme);
-    const form = useRef();
+    const form = useRef<HTMLFormElement>(null);
+    const lastSubmit = useRef(0);
     const [formStatus, setFormStatus] = React.useState('ready');
     const [userName, setUserName] = React.useState('');
     const [userEmail, setUserEmail] = React.useState('');
     const [userMessage, setUserMessage] = React.useState('');
 
-    const onSubmit = (e) => {
-        e.preventDefault()
+    const isEmailValid = () => EMAIL_PATTERN.test(userEmail.trim());
+
+    const onSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (formStatus === 'submitting' || isSendButtonDisabled()) return;
+        // Honeypot: real users never see or fill this field.
+        const honeypot = form.current?.elements.namedItem('website') as HTMLInputElement | null;
+        if (honeypot?.value) {
+            setFormStatus('sent');
+            return;
+        }
+        // Basic client-side throttle against repeated submissions.
+        const now = Date.now();
+        if (now - lastSubmit.current < 30_000) {
+            setFormStatus('error');
+            return;
+        }
+        lastSubmit.current = now;
         setFormStatus('submitting');
-        setTimeout(() => {
-            // setFormStatus('sent');
-            emailjs.sendForm('service_idh34re', 'template_wxrbhvf', form.current, 'k3SM_BpaU2V2jILdD')
-                .then((result) => {
-                    setFormStatus('sent');
-                }, (error) => {
-                    setFormStatus('error');
-            });
-        }, 1500);
+        emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                user_name: userName.trim().slice(0, MAX_NAME),
+                user_email: userEmail.trim().slice(0, MAX_EMAIL),
+                message: userMessage.trim().slice(0, MAX_MESSAGE),
+            }, { publicKey: EMAILJS_PUBLIC_KEY })
+            .then(() => setFormStatus('sent'), () => setFormStatus('error'));
     }
 
     const getStatus = () => {
@@ -245,7 +271,7 @@ const Contact = () => {
     }
 
     const isSendButtonDisabled = () => {
-        if(userName !== '' && userEmail !== '' && userMessage !== ''){
+        if(userName.trim() !== '' && isEmailValid() && userMessage.trim() !== ''){
             return formStatus === 'sent' || formStatus === 'error'   
         }
         return true;
@@ -259,32 +285,34 @@ const Contact = () => {
             </Box>
             <Box className={classNames(classes.contactContainer)}>
                 <Box className={classes.contactBackground}
-                    sx={{backgroundImage: `url(${require("../assets/images/contatti.jpg")})`}}>
+                    sx={{backgroundImage: `url(${contactBackground})`}}>
                 </Box>
             </Box>
-            <form ref={form} onSubmit={onSubmit}>
+            <form ref={form} onSubmit={onSubmit} noValidate>
+                <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"
+                    style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }} />
                 <Card sx={{ maxWidth: {xs: 370, sm: 500, md: 700} }} className={classes.contactCard}>
                     <h2>Richiesta Informazioni</h2>
                         <CardContent className={classes.contactCardContent}>
                             <Box className={classes.contactCardField}>
                                 <span>Nome</span>
-                                <TextField id="user_name" name="user_name" variant="standard" value={userName} onChange={(event) => setUserName(event.target.value)} placeholder="John Doe" className={classes.contactCardTextField} />
+                                <TextField id="user_name" name="user_name" variant="standard" value={userName} onChange={(event) => setUserName(event.target.value)} placeholder="John Doe" autoComplete="name" required inputProps={{ maxLength: MAX_NAME, "aria-label": "Nome" }} className={classes.contactCardTextField} />
                             </Box>
                             <Box className={classes.contactCardField}>
                                 <span>E-mail</span>
-                                <TextField id="user_email" name="user_email" type="email" variant="standard" value={userEmail} onChange={(event) => setUserEmail(event.target.value)} placeholder="john.doe@email.com" className={classes.contactCardTextField}/>
+                                <TextField id="user_email" name="user_email" type="email" variant="standard" value={userEmail} onChange={(event) => setUserEmail(event.target.value)} placeholder="john.doe@email.com" autoComplete="email" required inputProps={{ maxLength: MAX_EMAIL, "aria-label": "E-mail" }} error={userEmail !== "" && !isEmailValid()} className={classes.contactCardTextField}/>
                             </Box>
                             <Box className={classes.contactCardField}>
                                 <span>Messaggio</span>
-                                <TextField id="message" name="message" variant="outlined" multiline rows={4} value={userMessage} onChange={(event) => setUserMessage(event.target.value)} placeholder="Oggetto email" className={classes.contactCardTextField}/>
+                                <TextField id="message" name="message" variant="outlined" multiline rows={4} value={userMessage} onChange={(event) => setUserMessage(event.target.value)} placeholder="Oggetto email" required inputProps={{ maxLength: MAX_MESSAGE, "aria-label": "Messaggio" }} className={classes.contactCardTextField}/>
                             </Box>
                         </CardContent>
                         <CardActions className={classes.cardActions}>
-                            <LoadingButton className={classes.sendButton} disabled={isSendButtonDisabled()} onClick={onSubmit} color={getSendButtonColor()} endIcon={getIcon()} loading={formStatus === 'submitting'} variant="contained">
+                            <LoadingButton className={classes.sendButton} type="submit" disabled={isSendButtonDisabled()} color={getSendButtonColor()} endIcon={getIcon()} loading={formStatus === 'submitting'} variant="contained">
                                 <span>{getStatus()}</span>
                             </LoadingButton>
                             {(formStatus === 'sent' || formStatus === 'error') &&
-                                <IconButton onClick={clearForm} className={classes.clearButton} sx={{position: "absolute !important"}}>
+                                <IconButton onClick={clearForm} aria-label="Nuovo messaggio" className={classes.clearButton} sx={{position: "absolute !important"}}>
                                     <CleaningServicesIcon />
                                 </IconButton>
                             }

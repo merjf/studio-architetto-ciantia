@@ -21,3 +21,8 @@ pnpm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+# build output & firebase cache
+/build
+.firebase/
+.env

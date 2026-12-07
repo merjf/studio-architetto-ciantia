@@ -1,5 +1,5 @@
 import React from "react";
-import { useRouteError } from "react-router-dom";
+import { Link, isRouteErrorResponse, useRouteError } from "react-router";
 import { Container, Box } from "@mui/material";
 import { makeStyles } from "@mui/styles";
 import variables from '../assets/style/variable.module.scss';
@@ -20,7 +20,9 @@ const useStyles = makeStyles({
 });
 
 const ErrorPage = () => {
-    const error : any = useRouteError();
+    const error = useRouteError();
+    const notFound = isRouteErrorResponse(error) && error.status === 404;
+    if (!notFound) console.error(error);
     const classes = useStyles();
     
     return (
@@ -28,16 +30,16 @@ const ErrorPage = () => {
             <Container className={"block"} maxWidth={"xl"}>
                 <Box maxWidth={"md"} className={classes.block}>
                     <h1 className={"title"}>Oops!</h1>
-                    <p className={"subheader"}>404, Page not found!</p>
+                    <p className={"subheader"}>{notFound ? "404, pagina non trovata" : "Si è verificato un errore"}</p>
                 </Box>
             </Container>
             <Container className={classes.pageContent}>
                 <Box maxWidth={"sm"} className={classes.block}>
                     <h1 className={classnames(classes.phaseTitle, "title")}>
-                        Sorry, an unexpected error has occurred.
+                        {notFound ? "La pagina richiesta non esiste." : "Ci scusiamo, si è verificato un errore imprevisto."}
                     </h1>
                     <p>
-                        {error ? error.data : ""}
+                        <Link to="/">Torna alla home</Link>
                     </p>
                 </Box>
             </Container>

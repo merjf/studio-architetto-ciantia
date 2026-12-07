@@ -6,56 +6,64 @@
 
 @font-face {
   font-family: "gotham";
-  src: url("../font/gothamssm_bold.otf");
+  src: url("../font/gothamssm_bold.woff2") format("woff2");
+  font-display: swap;
   font-weight: 700;
   font-style: normal;
 }
 
 @font-face {
   font-family: "gotham";
-  src: url("../font/gothamssm_bolditalic.otf");
+  src: url("../font/gothamssm_bolditalic.woff2") format("woff2");
+  font-display: swap;
   font-weight: 700;
   font-style: italic;
 }
 
 @font-face {
   font-family: "gotham";
-  src: url("../font/gothamssm_light.otf");
+  src: url("../font/gothamssm_light.woff2") format("woff2");
+  font-display: swap;
   font-weight: 500;
   font-style: normal;
 }
 
 @font-face {
   font-family: "gotham";
-  src: url("../font/gothamssm_lightitalic.otf");
+  src: url("../font/gothamssm_lightitalic.woff2") format("woff2");
+  font-display: swap;
   font-weight: 500;
   font-style: italic;
 }
 
 @font-face {
   font-family: "gotham";
-  src: url("../font/gothamssm_medium.otf");
+  src: url("../font/gothamssm_medium.woff2") format("woff2");
+  font-display: swap;
   font-weight: 600;
   font-style: normal;
 }
 
 @font-face {
   font-family: "gotham";
-  src: url("../font/gothamssm_mediumitalic.otf");
+  src: url("../font/gothamssm_mediumitalic.woff2") format("woff2");
+  font-display: swap;
   font-weight: 600;
   font-style: italic;
 }
 
 @font-face {
   font-family: "gotham";
-  src: url("../font/gothamssm_xlight.otf");
+  src: url("../font/gothamssm_xlight.woff2") format("woff2");
+  font-display: swap;
   font-weight: 400;
   font-style: normal;
 }
 
 @font-face {
   font-family: "gotham";
-  src: url("../font/gothamssm_xlightitalic.otf");
+  src: url("../font/gothamssm_xlightitalic.woff2") format("woff2");
+  font-display: swap;
   font-weight: 400;
   font-style: italic;
 }

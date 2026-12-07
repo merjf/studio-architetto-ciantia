@@ -2,10 +2,9 @@ import React from 'react';
 import { makeStyles } from '@mui/styles';
 import { theme } from "../utils/Utils";
 import variables from '../assets/style/variable.module.scss';
-import classnames from "classnames";
-import { Box, Container, Dialog } from '@mui/material';
+import { Box, Dialog } from '@mui/material';
 import Carousel from 'react-material-ui-carousel';
-import classNames from 'classnames';
+import { workImage } from '../utils/images';
 
 const useStyles = makeStyles({
     dialogCarousel: {
@@ -71,7 +70,8 @@ const ImageCarousel = (props: ImageCarouselProps) => {
                 sx={{height: "100vh"}}>
                 {Array.from({length: props.project.images}, (_, i) => i + 1).map((item, index) => (
                     <Box key={index} className={classes.carouselImage}
-                        sx={{ backgroundImage: `url(${require("../assets/images/work/"+props.project.mainFolder+"/"+item+".webp")})`}}>
+                        role="img" aria-label={props.project.title}
+                        sx={{ backgroundImage: `url(${workImage(props.project.mainFolder, item)})`}}>
                     </Box>
                 ))}
             </Carousel>

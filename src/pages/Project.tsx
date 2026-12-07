@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Container, Box, Divider, ImageList, ImageListItem } from "@mui/material";
 import { makeStyles } from "@mui/styles";
 import variables from '../assets/style/variable.module.scss';
 import { theme } from '../utils/Utils';
 import classNames from 'classnames';
-import { useLoaderData } from 'react-router-dom';
-import WindowIcon from '@mui/icons-material/Window';
-import ViewAgendaIcon from '@mui/icons-material/ViewAgenda';
+import { useLoaderData } from 'react-router';
+import { workImage } from '../utils/images';
+import { useWindowSize } from '../utils/useWindowSize';
+import { Window as WindowIcon } from '@mui/icons-material';
+import { ViewAgenda as ViewAgendaIcon } from '@mui/icons-material';
 import ImageCarousel from '../components/ImageCarousel';
 
 const useStyles = makeStyles({
@@ -106,7 +108,7 @@ const Project = () => {
     const classes = useStyles(theme);
     const project:any = useLoaderData();
 
-    const [currentWidth, setCurrentWidth] = useState(window.innerWidth);
+    const { width: currentWidth } = useWindowSize();
     const [gridSorting, setGridSorting] = useState(false);
     const [openImageCarousel, setOpenImageCarousel] = useState(false);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -115,9 +117,6 @@ const Project = () => {
       setOpenImageCarousel(false);
     };
 
-    useEffect(()=>{
-      window.addEventListener('resize', () => setCurrentWidth(window.innerWidth))
-    },[]);
 
     const isMobile = () => {
         return currentWidth <= theme.breakpoints.values.sm;
@@ -155,19 +154,20 @@ const Project = () => {
                     {typeof(project.images) === "number" && Array.from({length: project.images}, (_, i) => i + 1).map((item, index) => (
                         <ImageListItem key={item}>
                             <img
-                                src={require("../assets/images/work/"+project.mainFolder+"/"+item+".webp")}
-                                loading="lazy"
-                                alt={project.title}
+                                src={workImage(project.mainFolder, item)}
+                                loading={index < 2 ? "eager" : "lazy"}
+                                decoding="async"
+                                alt={`${project.title} - foto ${item}`}
                                 className={gridSorting ? classes.imgInGrid : classes.imgInColumn}
                                 onClick={() => openDialogImage(index)}
                             />
                         </ImageListItem>
                     ))}
                     {Array.isArray(project.images) && project.images.map((item) => (
-                        <ImageListItem key={item}>
+                        <ImageListItem key={item.join("-")}>
                             <img
-                                src={gridSorting ? require("../assets/images/work/"+project.mainFolder+"/"+item[0]+".webp") : 
-                                                    require("../assets/images/work/"+project.mainFolder+"/"+item[1]+".webp")}
+                                src={workImage(project.mainFolder, gridSorting ? item[0] : item[1])}
+                                decoding="async"
                                 alt={project.title}
                                 loading="lazy"
                                 className={gridSorting ? "" : classes.imgInColumn}/>

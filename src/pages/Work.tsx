@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useMemo } from 'react';
 import { Container, Box, Divider } from "@mui/material";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { makeStyles } from "@mui/styles";
 import variables from '../assets/style/variable.module.scss';
 import { GroupModel, ProjectModel, ProjectRandomGridModel, theme } from '../utils/Utils';
 import classNames from 'classnames';
 import projects from '../assets/data/projects'
+import { previewImage } from '../utils/images';
+import { useWindowSize } from '../utils/useWindowSize';
 
 const useStyles = makeStyles({
     container: {
@@ -169,11 +171,7 @@ const useStyles = makeStyles({
 const Work = () => {
     const classes = useStyles(theme);
 
-    const [currentWidth, setCurrentWidth]= useState(window.innerWidth);
-
-    useEffect(()=>{
-      window.addEventListener('resize', () => setCurrentWidth(window.innerWidth))
-    },[]);
+    const { width: currentWidth } = useWindowSize();
   
     const getProjects = () => {
         var groups:GroupModel[] = projects;
@@ -267,6 +265,9 @@ const Work = () => {
         }
     }
     
+    const mainProjects = useMemo(getProjects, []);
+    const otherProjects = useMemo(getOtherProjects, []);
+
     return (
         <Container className={classNames("container", classes.container)}>
             <Box className={classes.titleBox}>
@@ -275,11 +276,11 @@ const Work = () => {
             </Box>
             <Container className={classes.workInner} maxWidth="xl">
                 <Box className={classes.workContainer}>
-                    {getProjects().map((project) => {
+                    {mainProjects.map((project) => {
                         return(
                             <Box className={classes.projectCard} key={project.id} sx={assignGridPosition(project)}>
-                                <Link to={"/project/"+project.id}>
-                                    <Box className={classes.projectBackground} style={{backgroundImage: `url(${require("../assets/images/previews/"+project.cover+".webp")})`}}>
+                                <Link to={"/project/"+project.id} aria-label={project.title}>
+                                    <Box className={classes.projectBackground} style={{backgroundImage: `url(${previewImage(project.cover)})`}}>
                                         <Box className={classes.projectDetails}>
                                             <h2>{project.title}</h2>
                                             <Box className={classes.projectSubtitle}>
@@ -306,11 +307,11 @@ const Work = () => {
             </Box>
             <Container className={classes.workInner} maxWidth="xl">
                 <Box className={classes.workContainer}>
-                    {getOtherProjects().map((project) => {
+                    {otherProjects.map((project) => {
                         return(
                             <Box className={classes.projectCard} key={project.id} sx={assignGridPosition(project)}>
-                                <Link to={"/project/"+project.id}>
-                                    <Box className={classes.projectBackground} style={{backgroundImage: `url(${require("../assets/images/previews/"+project.cover+".webp")})`}}>
+                                <Link to={"/project/"+project.id} aria-label={project.title}>
+                                    <Box className={classes.projectBackground} style={{backgroundImage: `url(${previewImage(project.cover)})`}}>
                                         <Box className={classes.projectDetails}>
                                             <h2>{project.title}</h2>
                                             <Box className={classes.projectSubtitle}>

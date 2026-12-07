@@ -1,14 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
-import { AppBar, Toolbar, Box, IconButton, Menu, MenuItem, Divider, Collapse, ListItem, ListItemButton, List, Grid, Slide, useScrollTrigger } from "@mui/material";
-import { Link } from "react-router-dom";
+import { AppBar, Toolbar, Box, IconButton, ListItem, ListItemButton, List, Grid, Slide, useScrollTrigger } from "@mui/material";
+import { Link, useLocation } from "react-router";
 import { makeStyles } from "@mui/styles";
 import variables from '../assets/style/variable.module.scss';
 import classnames from "classnames";
 import { theme } from '../utils/Utils';
-import MenuIcon from '@mui/icons-material/Menu';
-import { useNavigate } from 'react-router-dom';
+import { Menu as MenuIcon } from '@mui/icons-material';
 import Logo from "./Logo";
-import { Opacity } from "@mui/icons-material";
+import { useWindowSize } from "../utils/useWindowSize";
 
 const useStyles = makeStyles({
     navbar: {
@@ -220,110 +219,65 @@ const menuItems = [{
     displayedForToolbar: true
 }]
 
+// Defined outside Header so it is not re-created (and its children
+// re-mounted) on every render.
+const HideOnScroll = ({ children, hidden }: { children: React.ReactElement; hidden: boolean }) => {
+    const trigger = useScrollTrigger();
+    return (
+        <Slide appear={false} direction="down" in={!trigger && !hidden}>
+            {children}
+        </Slide>
+    );
+};
+
+const getSpan = (index: number) => ["", "rchitetto ", "alvatore ", "iantia"][index];
+
 const Header = () => {
-    const navigate = useNavigate();
     const classes = useStyles(theme);
-    const [navbarStyle, setNavbarStyle] = useState<NavbarStyle>({backgroundColor: variables.white + " !important",
-                                                                color: variables.black + " !important",
-                                                                borderBottom: "1px solid " + variables.lightgrey});
+    const { pathname } = useLocation();
+    const { width } = useWindowSize();
     const [menuExpanded, setMenuExpanded] = useState(false);
-    const [menuClosedOutside, setMenuClosedOutside] = useState(false);
-    const [currentWidth, setCurrentWidth] = useState(window.innerWidth);
-    const menubarCollapseRef = useRef(null);
+    const menubarCollapseRef = useRef<HTMLDivElement>(null);
 
-    const isHome = () => {
-        return window.location.pathname.length === 1;
-    }
+    const isHome = () => pathname === "/";
+    const isMobile = () => width <= theme.breakpoints.values.sm;
 
-    const isMobile = () => {
-        return currentWidth <= theme.breakpoints.values.sm;
-    }
+    const handleMenuExpandClick = () => setMenuExpanded(expanded => !expanded);
 
-    const handleMenuExpandClick = () => {
-        if(!menuClosedOutside){
-            setMenuClosedOutside(false)
-        }
-        setMenuExpanded(!menuExpanded);
-    };
-    
-    const useOutsideAlerter = (ref) => {
-        useEffect(() => {
-            function handleClickOutside(event) {
-                if (ref.current && !ref.current.contains(event.target)) {
-                    if(event.target.parentNode.id !== "menubar"){
-                        setMenuClosedOutside(true)
-                        setMenuExpanded(false)
-                    }
-                }
-            }
-            document.addEventListener("mousedown", handleClickOutside);
-            return () => {
-                document.removeEventListener("mousedown", handleClickOutside);
-            };
-        }, [ref]);
-    }
-    if(isMobile()){
-        useOutsideAlerter(menubarCollapseRef);
-    }
-
-    const isMenuItemSelected = (item) => {
-        if(item === "/"){
-            return window.location.pathname === item
-        }
-        return (window.location.pathname.includes("project") && item === "/work") || window.location.pathname.includes(item)
-    }
-
+    // Close the mobile menu when clicking outside of it.
     useEffect(() => {
-        if(isHome() && !menuExpanded){
-            setNavbarStyle({backgroundColor: "transparent !important",
-                            color: variables.white + " !important",
-                            borderBottom: "unset"})
-        } else {
-            setNavbarStyle({backgroundColor: variables.white + " !important",
-                            color: variables.midgrey + " !important",
-                            borderBottom: "1px solid " + variables.lightgrey
-            })
+        if (!isMobile() || !menuExpanded) return;
+        const handleClickOutside = (event: MouseEvent) => {
+            const target = event.target as HTMLElement;
+            if (menubarCollapseRef.current && !menubarCollapseRef.current.contains(target)
+                && (target.parentNode as HTMLElement)?.id !== "menubar") {
+                setMenuExpanded(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, [width, menuExpanded]);
+
+    const isMenuItemSelected = (item: string) => {
+        if (item === "/") {
+            return pathname === item;
         }
-    }, [navigate, menuExpanded])
+        return (pathname.includes("project") && item === "/work") || pathname.includes(item);
+    };
 
-    const changeLocation = (placeToGo) => {
-        navigate(placeToGo, { replace: true });
-        window.location.reload();
-    }
-
-    const getSpan = (index:number) => {
-        switch(index){
-            case 1:
-                return "rchitetto ".toString();
-            case 2:
-                return "alvatore ".toString();
-            case 3:
-                return "iantia".toString();
-        }
-    }
-
-    function HideOnScroll(props: any) {
-        const { children, window } = props;
-        const trigger = useScrollTrigger({
-            target: window ? window() : undefined,
-        });
-      
-        return (
-            <Slide appear={false} direction="down" in={!trigger && !isMobile()}>
-                {children}
-            </Slide>
-        );
-    }
+    const navbarStyle: NavbarStyle = isHome() && !menuExpanded
+        ? { backgroundColor: "transparent !important", color: variables.white + " !important", borderBottom: "unset" }
+        : { backgroundColor: variables.white + " !important", color: variables.midgrey + " !important", borderBottom: "1px solid " + variables.lightgrey };
 
     return (
         <Box>
-            <HideOnScroll>
+            <HideOnScroll hidden={isMobile()}>
                 <AppBar position="fixed" component="nav" className={classes.navbar}
                     sx={{backgroundColor: menuExpanded && isHome() ? 'transparent' : navbarStyle.backgroundColor, color: navbarStyle.color, borderBottom: menuExpanded && isHome() ? 'none' : navbarStyle.borderBottom, display: { xs: 'none', sm: 'block', md: 'flex' }}}>
                     <Toolbar className={classes.toolbar} disableGutters>
                         <Grid container maxWidth={"lg"}>
                             <Grid item xs={6} md={6} lg={6} className={classes.toolbarBox}>
-                                <Link to={"/"} key={"/"} onClick={() => changeLocation('/')} className={classnames(classes.toolbarItem, isMenuItemSelected("/") ? classes.toolbarItemSelectedMain : "")}>
+                                <Link to={"/"} key={"home"} aria-label="Home" className={classnames(classes.toolbarItem, isMenuItemSelected("/") ? classes.toolbarItemSelectedMain : "")}>
                                     A<span>{getSpan(1)}</span>
                                     S<span>{getSpan(2)}</span>
                                     C<span>{getSpan(3)}</span>
@@ -332,7 +286,7 @@ const Header = () => {
                             <Grid item xs={6} md={6} lg={6} className={classnames(classes.toolbarRightItems, classes.toolbarBox)}>
                                 {menuItems.filter(item => item.displayedForToolbar ).map((item) => {
                                     return (
-                                        <Link to={item.link} onClick={() => changeLocation(item.link)} key={"desktop-" + item.link} className={classnames(classes.toolbarItem, isMenuItemSelected(item.link) ? classes.toolbarItemSelected : "")}>
+                                        <Link to={item.link} key={"desktop-" + item.link} className={classnames(classes.toolbarItem, isMenuItemSelected(item.link) ? classes.toolbarItemSelected : "")}>
                                             {item.capitalLetter}
                                             <span style={{opacity: isMenuItemSelected(item.link) ? 1 : 0}}>
                                                 {item.label}
@@ -340,7 +294,7 @@ const Header = () => {
                                         </Link>
                                     )
                                 })}
-                                <Link to={"/"} key={"/"} onClick={() => changeLocation("/")}>
+                                <Link to={"/"} key={"logo"} aria-label="Home">
                                     <Logo menuExpanded={false}/>
                                 </Link>
                             </Grid>
@@ -352,18 +306,18 @@ const Header = () => {
                 sx={{backgroundColor: menuExpanded && isHome() ? 'transparent' : navbarStyle.backgroundColor, color: navbarStyle.color, borderBottom: menuExpanded && isHome() ? 'none' : navbarStyle.borderBottom, display: { xs: 'flex', sm: 'none' }}}>
                     <Box className ={classnames(classes.menubar)} id={"menubar"}>
                         <Box className={classnames(classes.toolbarItem, classes.toolbarBox)} id={"menubar"}>
-                            <Link to={"/"} key={"/"} onClick={() => changeLocation("/")}>
+                            <Link to={"/"} aria-label="Home">
                                 <Logo menuExpanded={menuExpanded}/>
                             </Link>
                         </Box>
-                        <IconButton disableRipple aria-label="Menu" id={"menubar"} aria-haspopup="true" onClick={handleMenuExpandClick}>
+                        <IconButton disableRipple aria-label="Menu" id={"menubar"} aria-haspopup="true" aria-expanded={menuExpanded} onClick={handleMenuExpandClick}>
                             <MenuIcon fontSize="large" className={classnames(classes.menubarButton, menuExpanded || !isHome() ? classes.menubarButtonOpen : "")} id={"menubar"}/>
                         </IconButton>
                     </Box>
                     <Box id={"menubar"} className={classnames(menuExpanded ? classes.drawerMenuOpen : '', classes.drawerMenu)} ref={menubarCollapseRef}>
                         <List>
                             {menuItems.map((item) => (
-                                <Link key={item.link} to={item.link} onClick={() => changeLocation(item.link)}>
+                                <Link key={item.link} to={item.link}>
                                     <ListItem disablePadding className={classes.drawerMenuItem}>
                                         <ListItemButton onClick={handleMenuExpandClick} selected={isMenuItemSelected(item.link)}>
                                             {item.capitalLetter}{item.label}

@@ -19,7 +19,7 @@ export class ProjectModel {
   description: string | undefined;
   place: string | undefined;
   mainFolder: string | undefined;
-  cover: number | undefined;
+  cover: string | undefined;
   imageNumber: number | undefined;
   orientation: string | undefined;
   order: number | undefined;
@@ -39,7 +39,7 @@ export class GroupModel {
 export class ProjectRandomGridModel {
   id: number | undefined;
   mainFolder: string | undefined;
-  cover: number | undefined;
+  cover: string | undefined;
   title: string | undefined;
   place: string | undefined;
   description: string | undefined;

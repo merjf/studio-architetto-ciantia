@@ -1,13 +1,14 @@
-import React, { useState } from "react";
+import React from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import { Outlet } from "react-router-dom";
+import { Outlet } from "react-router";
 import { makeStyles } from '@mui/styles';
 import variables from '../assets/style/variable.module.scss';
 import { Box } from "@mui/material";
 import { theme } from "../utils/Utils";
 import ScrollToTop from "../utils/ScrollToTop";
 import classnames from "classnames";
+import { useWindowSize } from "../utils/useWindowSize";
 
 const useStyles = makeStyles({
     main: (theme:any) =>({
@@ -32,25 +33,10 @@ const useStyles = makeStyles({
 
 const Layout = () => {
     const classes = useStyles(theme);
-    const [screenOrientationLabel, setScreenOrientationLabel] = useState((window.matchMedia("(orientation: portrait)").matches) ? 'portrait' : 'landscape');
-    const [currentWidth, setCurrentWidth] = useState(window.innerWidth);
-
-    const setScreenOrientation = () => {
-        if (window.matchMedia("(orientation: portrait)").matches) {
-            setScreenOrientationLabel('portrait')
-        }
-        if (window.matchMedia("(orientation: landscape)").matches) {
-            setScreenOrientationLabel('landscape')
-        }
-    }
-    window.addEventListener("resize", setScreenOrientation);
-
-    const isMobile = () => {
-        return currentWidth <= theme.breakpoints.values.sm;
-    }
+    const { width, portrait } = useWindowSize();
 
     const isMobileLandscapeOrientation = () => {
-        return isMobile() && screenOrientationLabel === 'landscape';
+        return width <= theme.breakpoints.values.sm && !portrait;
     };
 
     return (

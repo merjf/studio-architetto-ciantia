@@ -1,12 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Box, Container } from '@mui/material';
 import { makeStyles } from '@mui/styles';
 import { theme } from '../utils/Utils';
 import variables from '../assets/style/variable.module.scss';
 import Carousel from 'react-material-ui-carousel';
-import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
-import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
+import { KeyboardArrowLeft as KeyboardArrowLeftIcon } from '@mui/icons-material';
+import { KeyboardArrowRight as KeyboardArrowRightIcon } from '@mui/icons-material';
 import classNames from 'classnames';
+import { homeImage } from '../utils/images';
+import { useWindowSize } from '../utils/useWindowSize';
+
+const SLIDES = 9;
 
 const useStyles = makeStyles({
     block: {
@@ -91,15 +95,22 @@ interface LogoPosition{
 const Home = () => {
     const classes = useStyles(theme);
 
-    const [currentWidth, setCurrentWidth] = useState(window.innerWidth);
-    const [startingIndex, setStartingIndex] = useState(0); 
+    const { width: currentWidth } = useWindowSize();
+    // Mobile uses the second (portrait) set of images. Decided once on
+    // first render so desktop images are never downloaded on phones.
+    const [startingIndex] = useState(() => window.innerWidth <= theme.breakpoints.values.sm ? 9 : 0);
+    // Only slides that have been reached (plus the next one) get their
+    // background image, instead of downloading all 9 photos up front.
+    const [loadedSlides, setLoadedSlides] = useState<Set<number>>(() => new Set([0, 1]));
 
-    useEffect(()=>{
-        window.addEventListener('resize', () => setCurrentWidth(window.innerWidth))
-        if(currentWidth <= theme.breakpoints.values.sm){
-            setStartingIndex(9);
-        }
-    },[]);
+    const handleSlideChange = (now?: number) => {
+        if (now === undefined) return;
+        setLoadedSlides(prev => {
+            const next = (now + 1) % SLIDES;
+            if (prev.has(now) && prev.has(next)) return prev;
+            return new Set(prev).add(now).add(next);
+        });
+    };
 
     const getIconStyleForMobile = () => {
         if(isMobile()){
@@ -121,6 +132,7 @@ const Home = () => {
                 className={classes.carouselContainer}
                 navButtonsAlwaysVisible={!isMobile()}
                 autoPlay={true}
+                onChange={handleSlideChange}
                 indicators={false}
                 fullHeightHover={false}
                 navButtonsProps={{
@@ -137,9 +149,9 @@ const Home = () => {
                 sx={{height: "100vh"}}
                 NextIcon={<KeyboardArrowRightIcon className={classes.arrowIcons}/>}
                 PrevIcon={<KeyboardArrowLeftIcon className={classes.arrowIcons}/>} >
-                {Array.from({length: 9}, (_, i) => i + 1).map((index) => (
-                    <Box key={index} className={classes.carouselImage}
-                        sx={{ backgroundImage: `url(${require("../assets/images/home/" + (index + startingIndex) + ".webp")})`}}>
+                {Array.from({length: SLIDES}, (_, i) => i).map((slide) => (
+                    <Box key={slide} className={classes.carouselImage} role="img" aria-label="Progetto dello Studio Architetto Ciantia"
+                        sx={{ backgroundImage: loadedSlides.has(slide) ? `url(${homeImage(slide + 1 + startingIndex)})` : "none"}}>
                             <Box className={classes.imageOverlay}/>
                     </Box>
                 ))}
