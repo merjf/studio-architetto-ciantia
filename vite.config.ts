@@ -15,7 +15,7 @@ export default defineConfig({
     proxy: {
       '/api/contact': {
         target: 'http://127.0.0.1:5001',
-        rewrite: () => '/salvatoreciantiaarchitet-56b67/europe-west1/contact',
+        rewrite: () => '/studioarchitettociantia-e6b83/europe-west1/contact',
       },
     },
   },
