@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.studioarchitettociantia.it/sitemap.xml
+Sitemap: https://studioarchitettociantia.it/sitemap.xml
