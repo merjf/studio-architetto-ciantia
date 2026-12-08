@@ -13,8 +13,8 @@ import { LoadingButton } from '@mui/lab';
 
 // Messages are delivered by Web3Forms (https://web3forms.com, free plan).
 // The access key is public by design: it can only send to the inbox it was
-// registered with. Get it at web3forms.com and paste it here.
-const WEB3FORMS_ACCESS_KEY = 'PASTE_WEB3FORMS_ACCESS_KEY_HERE';
+// registered with (studioarchitettociantia@gmail.com).
+const WEB3FORMS_ACCESS_KEY = '89ba7dd7-758f-4c94-b3e8-caa97147f4a6';
 const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
