@@ -99,6 +99,11 @@ const useStyles = makeStyles({
             color: variables.darkyellow
         }
     },
+    addressBlock: {
+        whiteSpace: "nowrap",
+        minWidth: "max-content !important",
+        gap: "4px !important",
+    },
     blockLandscape: {
         minWidth: 110,
     },
@@ -276,12 +281,11 @@ const Footer = () => {
                     <a href="mailto:studioarchitettociantia@gmail.com"><span>studioarchitettociantia@gmail.com</span></a>
                     <a href="tel:+393701212833"><span>+39 370 1212833</span></a>
                 </Box>
-                <Box className={classnames(classes.block, isMobileLandscapeOrientation() ? classes.blockLandscape : "")}>
-                    <a target="_blank" rel="noopener noreferrer" href="https://goo.gl/maps/6k7efoD96G3d3uRJ6">
-                        <p>Piazza Armerina<br/>
-                            Via Mons. la Vaccara 24<br/>
-                            94015 Enna, Italia</p>
-                    </a>
+                <Box className={classnames(classes.block, classes.addressBlock, isMobileLandscapeOrientation() ? classes.blockLandscape : "")}>
+                    <span>Piazza Armerina</span>
+                    <a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Via+Chiarand%C3%A0+57%2C+94015+Piazza+Armerina+EN"><span>Via Chiarandà 57</span></a>
+                    <a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Via+Noto+26%2C+94015+Piazza+Armerina+EN"><span>Via Noto 26</span></a>
+                    <span>94015 Enna, Italia</span>
                 </Box>
                 <Box className={classnames(classes.block, isMobileLandscapeOrientation() ? classes.blockLandscape : "")}>
                     <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/salvatore-ciantia-6a904699/"><span>Linkedin</span></a>
